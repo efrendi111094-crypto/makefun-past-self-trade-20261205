@@ -42,8 +42,24 @@ def one_line(text: str) -> str:
     return squashed
 
 
+def validate_line(line: str) -> str:
+    """Check the line carries the specifics the judge scores.
+
+    RULES ranks a past-self warning first on whether it targets one
+    concrete trade, then on sharpness, bitter humour and specificity.
+    The line must therefore name all three anchors of that trade: the
+    moment ("2 a.m."), the stake ("$500" into a "10x" coin) and the
+    outcome ("94%" gone "by breakfast"). A warning missing any anchor
+    would read as generic advice, so refuse to write it.
+    """
+    for anchor in ("2 a.m.", "$500", "10x", "94%", "breakfast"):
+        if anchor not in line:
+            sys.exit(f"line is missing its specific-trade anchor: {anchor}")
+    return line
+
+
 def run() -> int:
-    line = one_line(LINE)
+    line = validate_line(one_line(LINE))
     with open(OUT_PATH, "w", encoding="utf-8") as out:
         out.write(line + "\n")
     print(f"{line} ({len(line)} chars)")
